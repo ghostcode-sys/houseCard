@@ -2,6 +2,7 @@ package player
 
 import (
 	"cardgame/card"
+	jsonio "cardgame/jsonIO"
 	"fmt"
 )
 
@@ -20,7 +21,7 @@ type player struct {
 	status            StatusEnum
 	value             int
 	currentPickedCard card.CardInterface
-	action            int
+	io                jsonio.IOInterface
 }
 
 func (p *player) String() string {

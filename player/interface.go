@@ -1,6 +1,19 @@
 package player
 
-import "cardgame/card"
+import (
+	"cardgame/card"
+	"cardgame/playground"
+)
+
+type Move int
+
+const (
+	MoveThrow Move = iota
+	MoveCreateHouse
+	MoveStackHouse
+	MovePickCard
+	MovePickHouse
+)
 
 type PlayerInterface interface {
 	String() string
@@ -15,5 +28,5 @@ type PlayerInterface interface {
 	GetCurrentChooseCard() card.CardInterface
 	ChooseCard(int, int)
 	GetActiveCard() []int
-	GetplayerAction() int
+	GetplayerAction(moves []Move, pgCards []card.CardInterface, houses []playground.HouseInterface) (Move, card.CardInterface, []card.CardInterface, playground.HouseInterface, error)
 }

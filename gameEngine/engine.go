@@ -5,21 +5,13 @@ import (
 	"cardgame/player"
 	"cardgame/playground"
 	"errors"
+	"fmt"
 	"slices"
 	"sync"
+	"time"
 )
 
 type GameState int
-
-type Move uint16
-
-const (
-	MoveThrow Move = iota
-	MoveCreateHouse
-	MoveStackHouse
-	MovePickCard
-	MovePickHouse
-)
 
 const (
 	Start GameState = iota
@@ -65,18 +57,23 @@ func (e *engine) gameStateManager() GameState {
 
 	switch e.state {
 	case Start:
+		fmt.Println("starting")
 		e.state = Loading
 	case Loading:
-		return WaitingForPlayerAddition
+		fmt.Println("loading") 
+		e.state = WaitingForPlayerAddition
 	case WaitingForPlayerAddition:
+		fmt.Println("Waiting for 2 players")
 		if len(e.players) < 2 {
 			e.state = WaitingForPlayerAddition
 		}
-		e.state = End
+		e.state = DistributeFirst4Cards
 	case DistributeFirst4Cards:
 		e.DistributeCards()
 	case SendPlayerAction:
-		e.MovePlayerCanPlay(e.ActivePlayer())
+		if !e.requestPlayerAction() {
+			e.state = End
+		}
 	case UpdatePlayground:
 
 	default:
@@ -87,7 +84,11 @@ func (e *engine) gameStateManager() GameState {
 }
 
 func (e *engine) StartGame() {
-
+	for e.state != End {
+		st := e.gameStateManager()
+		fmt.Println("state: ", st)
+		time.Sleep(2 * time.Second)
+	}
 }
 
 func (e *engine) DistributeCards() error {
@@ -119,8 +120,8 @@ func (e *engine) DistributeCards() error {
 	return nil
 }
 
-func (e *engine) MovePlayerCanPlay(p player.PlayerInterface) []Move {
-	movesCanPlay := make([]Move, 0)
+func (e *engine) MovePlayerCanPlay(p player.PlayerInterface) []player.Move {
+	movesCanPlay := make([]player.Move, 0)
 
 	playGroundCards := e.playground.GetCards()
 	playGroundHouses := e.playground.GetHouse()
@@ -129,25 +130,35 @@ func (e *engine) MovePlayerCanPlay(p player.PlayerInterface) []Move {
 	activeHigherCard := activePlayer.GetActiveCard()
 
 	// default move
-	movesCanPlay = append(movesCanPlay, MoveThrow)
+	movesCanPlay = append(movesCanPlay, player.MoveThrow)
 
 	if e.canCreateHouse(playGroundCards, playGroundHouses, activePlayer.GetCurrentChooseCard(), activeHigherCard) {
-		movesCanPlay = append(movesCanPlay, MoveCreateHouse)
+		movesCanPlay = append(movesCanPlay, player.MoveCreateHouse)
 	}
 
 	if e.canStackHouse(playGroundCards, playGroundHouses, activePlayer.GetCurrentChooseCard(), activeHigherCard) {
-		movesCanPlay = append(movesCanPlay, MoveStackHouse)
+		movesCanPlay = append(movesCanPlay, player.MoveStackHouse)
 	}
 
 	if e.canPickCards(playGroundCards, activePlayer.GetCurrentChooseCard()) {
-		movesCanPlay = append(movesCanPlay, MovePickCard)
+		movesCanPlay = append(movesCanPlay, player.MovePickCard)
 	}
 
 	if e.canPickHouse(playGroundHouses, activePlayer.GetCurrentChooseCard()) {
-		movesCanPlay = append(movesCanPlay, MovePickHouse)
+		movesCanPlay = append(movesCanPlay, player.MovePickHouse)
 	}
 
 	return movesCanPlay
+}
+
+func (e *engine) requestPlayerAction() bool {
+	activePlayer := e.ActivePlayer()
+	if activePlayer == nil {
+		return false
+	}
+	moves := e.MovePlayerCanPlay(activePlayer)
+	_, _, _, _, err := activePlayer.GetplayerAction(moves, e.playground.GetCards(), e.playground.GetHouse())
+	return err == nil
 }
 
 func (e *engine) subsets(cards []card.CardInterface) [][]card.CardInterface {

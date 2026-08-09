@@ -2,11 +2,12 @@ package player
 
 import (
 	"cardgame/card"
+	jsonio "cardgame/jsonIO"
 
 	"github.com/google/uuid"
 )
 
-func CreatePlayer(playerName string) PlayerInterface {
+func CreatePlayer(playerName string, io jsonio.IOInterface) PlayerInterface {
 	var candidate PlayerInterface
 	candidate = &player{
 		name:        playerName,
@@ -15,6 +16,7 @@ func CreatePlayer(playerName string) PlayerInterface {
 		value:       0,
 		activeCards: make([]card.CardInterface, 0),
 		pocketCards: make([]card.CardInterface, 0),
+		io:          io,
 	}
 	return candidate
 }
