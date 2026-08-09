@@ -5,5 +5,6 @@ type CardInterface interface {
 	SetValue(int)
 	GetValue() int
 	GetRank() int
-	GetSuit() rune
+	GetSuit() int
+	GetSuitString() rune
 }

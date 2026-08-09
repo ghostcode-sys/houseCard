@@ -28,8 +28,8 @@ func (p *playground) getCardsRankSum(cards []card.CardInterface) int {
 	return cardRankSum
 }
 
-func (p *playground) AddCard(c card.CardInterface) {
-	p.cards = append(p.cards, c)
+func (p *playground) AddCards(cards []card.CardInterface) {
+	p.cards = append(p.cards, cards...)
 }
 
 func (p *playground) GetCards() []card.CardInterface {

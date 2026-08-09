@@ -13,12 +13,14 @@ const (
 )
 
 type player struct {
-	name        string
-	uid         string
-	activeCards []card.CardInterface
-	pocketCards []card.CardInterface
-	status      StatusEnum
-	value       int
+	name              string
+	uid               string
+	activeCards       []card.CardInterface
+	pocketCards       []card.CardInterface
+	status            StatusEnum
+	value             int
+	currentPickedCard card.CardInterface
+	action            int
 }
 
 func (p *player) String() string {
@@ -36,5 +38,5 @@ Active Cards : %v
 Pocket Cards: %v
 uid: %s
 ==========================
-` , p.name, status, p.activeCards, p.pocketCards, p.uid)
+`, p.name, status, p.activeCards, p.pocketCards, p.uid)
 }

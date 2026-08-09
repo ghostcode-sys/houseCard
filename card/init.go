@@ -22,15 +22,27 @@ func CreateDeck() []CardInterface {
 }
 
 func shuffleDeck(deck []CardInterface) {
-	// Create a local random generator seeded with the current time
 	r := rand.New(rand.NewSource(time.Now().UnixNano()))
-
 	n := len(deck)
 	for i := n - 1; i > 0; i-- {
-		// Pick a random index from 0 to i
 		j := r.Intn(i + 1)
-
-		// Swap the elements
 		deck[i], deck[j] = deck[j], deck[i]
+	}
+
+
+	// logic to make sure always have 9 or above rank in first 4 cards to reduce complexity
+
+	for i := 0; i < 4; i++ {
+		if deck[i].GetRank() >= 9 {
+			return
+		}
+	}
+
+	rCard := r.Intn(5) + 9
+	rSuit := r.Intn(4)
+	for i := n - 1; i > 0; i-- {
+		if deck[i].GetRank() == rCard && deck[i].GetSuit() == rSuit {
+			deck[i], deck[0] = deck[0], deck[i]
+		}
 	}
 }

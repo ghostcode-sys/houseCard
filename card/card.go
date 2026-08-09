@@ -69,6 +69,10 @@ func (c *card) GetRank() int {
 	return c.rank
 }
 
-func (c *card) GetSuit() rune {
+func (c *card) GetSuitString() rune {
 	return c.getSuit()
+}
+
+func (c *card) GetSuit() int {
+	return int(c.suit)
 }

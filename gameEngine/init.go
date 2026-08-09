@@ -2,13 +2,12 @@ package gameengine
 
 import (
 	"cardgame/card"
-	observerinterface "cardgame/observerInterface"
 	"cardgame/playground"
 
 	"github.com/google/uuid"
 )
 
-func CreateEngine(obs observerinterface.ObserverInterface) EngineInterface {
+func CreateEngine() EngineInterface {
 	uid := uuid.NewString()
 	deck := card.CreateDeck()
 	playground := playground.CreatePlayGround()
@@ -17,6 +16,5 @@ func CreateEngine(obs observerinterface.ObserverInterface) EngineInterface {
 		deck:       deck,
 		playground: playground,
 		state:      Start,
-		observer:   obs,
 	}
 }

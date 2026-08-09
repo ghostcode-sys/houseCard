@@ -9,4 +9,11 @@ type PlayerInterface interface {
 	AddPocketCards([]card.CardInterface)
 	AddActiveCards([]card.CardInterface)
 	AddValue(int)
+	UpdateStatus()
+	GetStatus() StatusEnum
+	RemoveCards(card.CardInterface)
+	GetCurrentChooseCard() card.CardInterface
+	ChooseCard(int, int)
+	GetActiveCard() []int
+	GetplayerAction() int
 }
